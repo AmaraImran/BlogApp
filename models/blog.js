@@ -1,4 +1,4 @@
-const{Schema,model}=require('mongoose');
+const{Schema,model,models}=require('mongoose');
 
 const blogSchema=new Schema({
     title:{type:String,required:true},
@@ -7,8 +7,20 @@ const blogSchema=new Schema({
     createdBy:{
         type:Schema.Types.ObjectId,
         ref:'user',
-       
+    },
+    status:{
+        type:String,
+        enum:['pending_review','published','rejected'],
+        default:'pending_review'
+    },
+    reviewFeedback:{
+        type:String,
+        default:''
+    },
+    reviewedBy:{
+        type:Schema.Types.ObjectId,
+        ref:'user'
     },
 },{timestamps:true});
-const blogModel=model('blog',blogSchema);
+const blogModel=models.blog || model('blog',blogSchema);
 module.exports=blogModel;

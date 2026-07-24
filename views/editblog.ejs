@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include("./partials/head") %>
+    <title>Edit Blog</title>
+    <style>
+        .form-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-title {
+            color: #096B68;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #495057;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .form-control {
+            box-sizing: border-box;
+            width: 100%;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ced4da;
+            font: inherit;
+        }
+
+        textarea.form-control {
+            min-height: 220px;
+            resize: vertical;
+        }
+
+        .current-image {
+            max-width: 220px;
+            max-height: 140px;
+            display: block;
+            object-fit: cover;
+            margin-top: 0.5rem;
+            border-radius: 8px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #4361ee, #3f37c9);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .cancel-link {
+            display: block;
+            text-align: center;
+            margin-top: 1rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <%- include('./partials/nav') %>
+
+    <div class="form-container">
+        <h2 class="form-title">Edit Blog Post</h2>
+        <form action="/blog/update/<%= blog._id %>" method="post" enctype="multipart/form-data">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" class="form-control" id="title" name="title" value="<%= blog.title %>" required>
+
+            <label for="body" class="form-label">Content</label>
+            <textarea class="form-control" id="body" name="body" required><%= blog.body %></textarea>
+
+            <label for="coverimage" class="form-label">Replace cover image (optional)</label>
+            <% if (blog.coverimage) { %>
+                <img src="<%= blog.coverimage %>" alt="Current cover image" class="current-image">
+            <% } %>
+            <input type="file" class="form-control" id="coverimage" name="coverimage" accept="image/*">
+
+            <button type="submit" class="submit-btn">Save Changes</button>
+        </form>
+        <a href="/blog/<%= blog._id %>" class="cancel-link">Cancel</a>
+    </div>
+
+    <%- include('./partials/scripts') %>
+</body>
+</html>

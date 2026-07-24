@@ -2,304 +2,450 @@
 <html lang="en">
 <head>
     <%- include("./partials/head") %>
-    <title><%= blog.title %> | My Blog</title>
+    <title><%= blog.title %> | BLoGGing</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+        :root {
+            --paper: #FAFAF7;
+            --ink: #1C1B19;
+            --ink-soft: #6B6660;
+            --rule: #E4E0D8;
+            --olive: #5B6B3F;
+            --olive-dark: #47542F;
+            --olive-soft: #E9EDDF;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            background-color: #dbd8d9;
+            background-color: var(--paper);
             margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            display: flex;
-            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
         }
-        .main-content {
-            flex: 1;
-            padding-right: 2rem;
-        }
-        .blog-header {
-            padding: 2rem 0 1rem 3rem;
-            max-width: 800px;
-        }
-        .blog-title {
-            font-family: 'Times New Roman', Times, serif;
-            font-size: 4rem;
-            margin: 0;
-            color: black;
-            font-weight: 700;
-        }
-        .blog-meta {
-            color: #aaa;
-            font-size: 0.9rem;
-            margin-top: 0.5rem;
-        }
- .image-card {
-    background: #fff;
-    border-radius: 8px;
-    margin: 1rem 3rem;
-    padding: 0;
-    overflow: hidden;
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
-    max-width: 800px;
-    max-height: 350px; /* limit the height */
-}
 
-.blog-image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain; /* crop image instead of stretching */
-    display: block;
-}
+        .article {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 2rem;
+        }
 
-        .blog-body {
-            padding: 2rem 3rem;
-            line-height: 1.7;
-            font-size: 1.1rem;
-            color: black;
-            max-width: 800px;
-        }
-        .author-card {
-            width: 25%;
-            min-width: 250px;
-            background: white;
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin: 2rem;
-            margin-top:10rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            position: relative;
-            height: fit-content;
-        }
-        .author-image {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid #F7CFD8;
-            position: absolute;
-            top: -50px;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-        .author-content {
-            margin-top: 60px;
-            text-align: center;
-        }
-        .author-name {
-            font-weight: bold;
-            color: #d6336c;
-            margin-bottom: 0.5rem;
-        }
-        .author-greeting {
-            color: #666;
-            font-size: 0.9rem;
-           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        /* Comments Section Styles */
-        .comments-section {
-            max-width: 800px;
-            margin: 3rem auto;
-            padding: 0 3rem;
-        }
-        .comments-title {
-            font-size: 1.8rem;
-            color: black;
-            margin-bottom: 1.5rem;
-            font-family: 'recoleta-web';
-            font-weight: 600;
-        }
-        .comment-form {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 8px;
-            margin-bottom: 2rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        .comment-input {
-            width: 100%;
-            padding: 0.8rem;
-            border: 1px solid #eee;
-            border-radius: 4px;
+        .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            color: var(--olive);
+            text-transform: uppercase;
             margin-bottom: 1rem;
-            font-family: inherit;
-            font-size: 1rem;
         }
-        .comment-submit {
-            background-color: #d6336c;
-            color: white;
-            border: none;
-            padding: 0.6rem 1.2rem;
+
+        .status-banner {
             border-radius: 4px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: background-color 0.3s;
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 1.8rem;
+            font-size: 0.92rem;
+            font-family: 'Inter', sans-serif;
         }
-        .comment-submit:hover {
-            background-color: #c2255c;
+
+        .status-pending {
+            background: #fbf6e6;
+            border: 1px solid #e6d68f;
+            color: #6b5a12;
         }
-        .comment-list {
-            background: white;
-            border-radius: 8px;
-            padding: 1.5rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+
+        .status-rejected {
+            background: #fbeeee;
+            border: 1px solid #e3b6b6;
+            color: #7a2c2c;
         }
-        .comment-item {
+
+        .status-banner a {
+            color: inherit;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        .blog-title {
+            font-family: 'Lora', serif;
+            font-weight: 700;
+            font-size: 2.7rem;
+            line-height: 1.18;
+            margin: 0 0 1.4rem;
+            color: var(--ink);
+        }
+
+        .byline {
             display: flex;
-            padding: 1rem 0;
-            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+            gap: 0.7rem;
+            padding-bottom: 1.8rem;
+            border-bottom: 1px solid var(--rule);
+            margin-bottom: 1.8rem;
         }
-        .comment-item:last-child {
-            border-bottom: none;
-        }
-        .comment-avatar {
+
+        .byline-avatar {
             width: 40px;
             height: 40px;
             border-radius: 50%;
             object-fit: cover;
-            margin-right: 1rem;
+            border: 1px solid var(--rule);
         }
+
+        .byline-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .byline-name {
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .byline-name:hover {
+            color: var(--olive);
+        }
+
+        .byline-meta {
+            color: var(--ink-soft);
+        }
+
+        .blog-image {
+            width: 100%;
+            max-height: 460px;
+            object-fit: cover;
+            display: block;
+            margin-bottom: 2rem;
+        }
+
+        .blog-body {
+            font-family: 'Lora', serif;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #2c2a27;
+            white-space: pre-wrap;
+            margin-bottom: 2rem;
+        }
+
+        .owner-actions {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--rule);
+            margin-bottom: 2.5rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+        }
+
+        .owner-actions a, .owner-actions button {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--ink-soft);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .owner-actions a:hover, .owner-actions button:hover {
+            color: var(--olive);
+        }
+
+        /* Author footer card */
+        .author-footer {
+            display: flex;
+            align-items: center;
+            gap: 1.1rem;
+            background: var(--olive-soft);
+            border-radius: 8px;
+            padding: 1.3rem 1.5rem;
+            margin-bottom: 3rem;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .author-footer:hover {
+            background: #dfe6d0;
+        }
+
+        .author-footer-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            flex-shrink: 0;
+        }
+
+        .author-footer-name {
+            font-family: 'Lora', serif;
+            font-weight: 700;
+            color: var(--olive-dark);
+            font-size: 1.05rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .author-footer-bio {
+            font-size: 0.85rem;
+            color: #5a6350;
+            line-height: 1.4;
+        }
+
+        /* Comments */
+        .comments-section {
+            padding-top: 1rem;
+        }
+
+        .comments-title {
+            font-family: 'Lora', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1.3rem;
+            color: var(--ink);
+        }
+
+        .comments-title span {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--olive);
+        }
+
+        .comment-form {
+            margin-bottom: 2rem;
+        }
+
+        .comment-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            margin-bottom: 0.7rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .comment-input:focus {
+            outline: none;
+            border-color: var(--olive);
+        }
+
+        .comment-submit {
+            background-color: var(--olive);
+            color: white;
+            border: none;
+            padding: 0.55rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.2s ease;
+        }
+
+        .comment-submit:hover {
+            background-color: var(--olive-dark);
+        }
+
+        .comment-submit:disabled {
+            background-color: #c9c9c0;
+            cursor: not-allowed;
+        }
+
+        .comment-list {
+            border-top: 1px solid var(--rule);
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 0.9rem;
+            padding: 1.1rem 0;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid var(--rule);
+        }
+
+        .comment-avatar-fallback {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--olive-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--olive-dark);
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
         .comment-content {
             flex: 1;
         }
+
         .comment-author {
-            font-weight: bold;
-            color: #d6336c;
-            margin-bottom: 0.3rem;
+            font-weight: 600;
+            color: var(--olive-dark);
+            font-size: 0.92rem;
+            margin-bottom: 0.25rem;
         }
+
         .comment-text {
             color: #333;
-            line-height: 1.5;
-            margin-bottom: 0.5rem;
+            line-height: 1.55;
+            margin: 0 0 0.35rem;
+            font-size: 0.95rem;
         }
+
         .comment-date {
-            font-size: 0.8rem;
-            color: #999;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--ink-soft);
         }
+
         .no-comments {
-            color: #666;
+            color: var(--ink-soft);
             text-align: center;
-            padding: 1rem;
+            padding: 2rem 0;
+            font-family: 'Lora', serif;
             font-style: italic;
         }
-        
-        @media (max-width: 1024px) {
-            body {
-                flex-direction: column;
-            }
-            .author-card {
-                width: calc(100% - 3rem);
-                margin: 1rem auto;
-                order: -1;
-            }
-            .main-content {
-                padding-right: 0;
-            }
-            .blog-header,
-            .blog-body,
-            .image-card,
-            .comments-section {
-                margin-left: auto;
-                margin-right: auto;
-            }
-        }
-        @media (max-width: 768px) {
-            .blog-header,
-            .blog-body,
-            .comments-section {
-                padding-left: 1.5rem;
-                padding-right: 1.5rem;
-            }
-            .image-card {
-                margin: 1rem auto;
-                width: calc(100% - 3rem);
-            }
-            .blog-title {
-                font-size: 2.5rem;
-            }
-            .author-card {
-                min-width: auto;
-            }
-            .comments-title {
-                font-size: 1.5rem;
-            }
+
+        @media (max-width: 600px) {
+            .blog-title { font-size: 2rem; }
+            .article { padding: 2rem 1.2rem 1.5rem; }
         }
     </style>
 </head>
 
 <body>
-    <div class="main-content">
-        <div class="blog-header">
-            <h1 class="blog-title"><%= blog.title %></h1>
-            <div class="blog-meta">
-                Published on: <span><%= new Date(blog.createdAt).toLocaleDateString() %></span>
-            </div>
+<%- include('./partials/nav') %>
+
+<div class="article">
+
+    <% if (user && blog.createdBy && user._id.toString() === blog.createdBy._id.toString() && blog.status !== 'published') { %>
+        <div class="status-banner <%= blog.status === 'pending_review' ? 'status-pending' : 'status-rejected' %>">
+            <% if (blog.status === 'pending_review') { %>
+                <strong>Pending review</strong> — this post is only visible to you until an admin approves it.
+            <% } else { %>
+                <strong>Rejected</strong> — an admin sent this back for changes.
+                <% if (blog.reviewFeedback) { %>
+                    <div style="margin-top:0.4rem;"><em>"<%= blog.reviewFeedback %>"</em></div>
+                <% } %>
+                <div style="margin-top:0.5rem;"><a href="/blog/edit/<%= blog._id %>">Edit and resubmit &rarr;</a></div>
+            <% } %>
         </div>
-        
-        <% if(blog.coverimage) { %>
-            <div class="image-card">
-                <img src="<%= blog.coverimage %>" alt="Blog cover image" class="blog-image" >
-            </div>
-        <% } %>
-        
-        <div class="blog-body">
-            <%= blog.body %>
-        </div>
-        
-        <!-- Comments Section -->
-        <div class="comments-section">
-             <% if(locals.user){%>
-            <h2 class="comments-title">Comments (<%=comments.length%>)</h2>
-            
-            <!-- Comment Form -->
-            <form action="/blog/comment/<%=blog._id%>" method="post" class="comment-form">
-                <input type="text" class="comment-input" name="content" placeholder="Share your thoughts...">
-                <button type="submit" class="comment-submit">Post Comment</button>
-            </form>
-       <% }%>
-            <!-- Comments List -->
-            <div class="comment-list">
-                <% if (comments.length > 0) { %>
-                    <% comments.forEach(comment => { %>
-                        <div class="comment-item">
-                            <% if (comment.createdBy.profileImage) { %>
-                                <img src="<%= comment.createdBy.profileImage %>" alt="<%= comment.createdBy.fullname %>" class="comment-avatar">
-                            <% } else { %>
-                                <div class="comment-avatar" style="background-color: #F7CFD8; display: flex; align-items: center; justify-content: center; color: #d6336c; font-weight: bold;">
-                                    <%= comment.createdBy.fullname.charAt(0).toUpperCase() %>
-                                </div>
-                            <% } %>
-                            <div class="comment-content">
-                                <div class="comment-author"><%= comment.createdBy.fullname %></div>
-                                <p class="comment-text"><%= comment.content %></p>
-                                <div class="comment-date">
-                                    <%= new Date(comment.createdAt).toLocaleDateString('en-US', { 
-                                        year: 'numeric', 
-                                        month: 'short', 
-                                        day: 'numeric',
-                                        hour: '2-digit',
-                                        minute: '2-digit'
-                                    }) %>
-                                </div>
-                            </div>
-                        </div>
-                        <% }) %>
-                        <% } else { %>
-                            <div class="no-comments">No comments yet. Be the first to share your thoughts!</div>
-                            <% } %>
-                        </div>
-                    </div>
-                    
-                </div>
-    
-    <div class="author-card">
-        <% if(blog.createdBy.profileImage) { %>
-            <img src="<%= blog.createdBy.profileImage %>" alt="Author image" class="author-image">
-        <% } %>
-        <div class="author-content">
-            <div class="author-name"><%= blog.createdBy.fullname %></div>
-            <div class="author-greeting">Nice to see you here!</div>
+    <% } %>
+
+    <div class="eyebrow">[ <%= Math.max(1, Math.ceil(blog.body.split(' ').length / 200)) %> min read ]</div>
+    <h1 class="blog-title"><%= blog.title %></h1>
+
+    <div class="byline">
+        <img src="<%= blog.createdBy.profileImage || '/images/user.jpg' %>" alt="<%= blog.createdBy.fullname %>" class="byline-avatar">
+        <div class="byline-text">
+            <a href="/user/<%= blog.createdBy._id %>" class="byline-name"><%= blog.createdBy.fullname %></a>
+            <div class="byline-meta"><%= new Date(blog.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %></div>
         </div>
     </div>
-    <%- include("./partials/scripts") %>
+
+    <% if (blog.coverimage) { %>
+        <img src="<%= blog.coverimage %>" alt="Cover image for <%= blog.title %>" class="blog-image">
+    <% } %>
+
+    <div class="blog-body"><%= blog.body %></div>
+
+    <% if (user && blog.createdBy && user._id.toString() === blog.createdBy._id.toString()) { %>
+        <div class="owner-actions">
+            <a href="/blog/edit/<%= blog._id %>">Edit post</a>
+            <form action="/blog/delete/<%= blog._id %>" method="post" style="display:inline;">
+                <button type="submit" onclick="return confirm('Are you sure you want to delete this blog?')">Delete post</button>
+            </form>
+        </div>
+    <% } %>
+
+    <a href="/user/<%= blog.createdBy._id %>" class="author-footer">
+        <img src="<%= blog.createdBy.profileImage || '/images/user.jpg' %>" alt="<%= blog.createdBy.fullname %>" class="author-footer-avatar">
+        <div>
+            <div class="author-footer-name"><%= blog.createdBy.fullname %></div>
+            <div class="author-footer-bio">
+                <%= blog.createdBy.bio ? blog.createdBy.bio : 'View profile and more posts by this author &rarr;' %>
+            </div>
+        </div>
+    </a>
+
+    <div class="comments-section">
+        <% if (locals.user) { %>
+            <h2 class="comments-title">Comments <span>(<%= comments.length %>)</span></h2>
+
+            <form action="/blog/comment/<%= blog._id %>" method="post" class="comment-form" id="comment-form">
+                <input type="text" class="comment-input" name="content" placeholder="Share your thoughts..." required maxlength="1000">
+                <button type="submit" class="comment-submit" disabled>Post Comment</button>
+            </form>
+        <% } else { %>
+            <h2 class="comments-title">Comments <span>(<%= comments.length %>)</span></h2>
+        <% } %>
+
+        <div class="comment-list">
+            <% if (comments.length > 0) { %>
+                <% comments.forEach(comment => { %>
+                    <div class="comment-item">
+                        <% if (comment.createdBy.profileImage) { %>
+                            <img src="<%= comment.createdBy.profileImage %>" alt="<%= comment.createdBy.fullname %>" class="comment-avatar">
+                        <% } else { %>
+                            <div class="comment-avatar-fallback"><%= comment.createdBy.fullname.charAt(0).toUpperCase() %></div>
+                        <% } %>
+                        <div class="comment-content">
+                            <div class="comment-author"><%= comment.createdBy.fullname %></div>
+                            <p class="comment-text"><%= comment.content %></p>
+                            <div class="comment-date">
+                                <%= new Date(comment.createdAt).toLocaleDateString('en-US', {
+                                    year: 'numeric',
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                }) %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="no-comments">No comments yet. Be the first to share your thoughts!</div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<%- include("./partials/footer") %>
+<%- include("./partials/scripts") %>
+
+<script>
+    const commentForm = document.getElementById("comment-form");
+    if (commentForm) {
+        const commentInput = commentForm.querySelector(".comment-input");
+        const commentButton = commentForm.querySelector(".comment-submit");
+
+        const updateCommentButton = () => {
+            commentButton.disabled = !commentInput.value.trim();
+        };
+
+        commentInput.addEventListener("input", updateCommentButton);
+        commentForm.addEventListener("submit", (event) => {
+            if (!commentInput.value.trim()) event.preventDefault();
+        });
+    }
+</script>
 </body>
 </html>

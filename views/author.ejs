@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <%- include("./partials/head") %>
+ <title><%= author.fullname %> | THE DRAFT 🖤</title>
+
+ <style>
+    :root {
+        --primary-color: #DA6C6C;
+        --secondary-color: #b94f4f;
+        --accent-color: #A4CCD9;
+        --light-color: #FBF7F0;
+        --dark-color: #33302c;
+        --cream: #F1E5D1;
+        --coral: #DA6C6C;
+        --sky: #A4CCD9;
+    }
+
+    body {
+        background-color: var(--light-color);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--dark-color);
+        margin: 0;
+    }
+
+    .author-hero {
+        background: linear-gradient(135deg, var(--coral), var(--secondary-color));
+        padding: 3.5rem 2rem 5.5rem;
+        text-align: center;
+        color: white;
+        position: relative;
+    }
+
+    .author-avatar {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid white;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+
+    .author-hero h1 {
+        margin: 1rem 0 0.3rem;
+        font-size: 2.2rem;
+    }
+
+    .author-hero .joined {
+        opacity: 0.9;
+        font-size: 0.95rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .author-bio {
+        max-width: 600px;
+        margin: 0 auto;
+        font-size: 1.05rem;
+        opacity: 0.95;
+        line-height: 1.5;
+    }
+
+    .stats-bar {
+        max-width: 500px;
+        margin: -2.2rem auto 2rem;
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        display: flex;
+        position: relative;
+        z-index: 2;
+        overflow: hidden;
+    }
+
+    .stat {
+        flex: 1;
+        text-align: center;
+        padding: 1.1rem 0.5rem;
+        border-right: 1px solid #eee;
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat .num {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--secondary-color);
+        display: block;
+    }
+
+    .stat .label {
+        font-size: 0.8rem;
+        color: #777;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .posts-section {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 2rem 3rem;
+    }
+
+    .posts-section h2 {
+        text-align: center;
+        color: var(--secondary-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        color: inherit;
+    }
+
+    .card-img-top {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+    }
+
+    .card-img-placeholder {
+        width: 100%;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--cream), var(--sky));
+        color: #5a5a5a;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .card-body {
+        padding: 1rem 1.2rem;
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+        color: var(--secondary-color);
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+    }
+
+    .card-date {
+        font-size: 0.8rem;
+        color: #999;
+        margin-bottom: 0.5rem;
+    }
+
+    .status-badge {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        margin-bottom: 0.4rem;
+    }
+
+    .status-pending_review {
+        background: #fff6e0;
+        color: #7a5c00;
+    }
+
+    .status-rejected {
+        background: #fdecec;
+        color: #8a2c2c;
+    }
+
+    .card-text {
+        font-size: 0.9rem;
+        color: #555;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+ </style>
+</head>
+
+<body>
+<%- include('./partials/nav') %>
+
+<div class="author-hero">
+    <img src="<%= author.profileImage || '/images/user.jpg' %>" alt="<%= author.fullname %>" class="author-avatar">
+    <h1><%= author.fullname %></h1>
+    <div class="joined">Joined <%= new Date(author.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long' }) %></div>
+    <% if (author.bio) { %>
+        <p class="author-bio"><%= author.bio %></p>
+    <% } else { %>
+        <p class="author-bio">This author hasn't written a bio yet.</p>
+    <% } %>
+</div>
+
+<div class="stats-bar">
+    <div class="stat">
+        <span class="num"><%= blogs.length %></span>
+        <span class="label">Posts</span>
+    </div>
+    <div class="stat">
+        <span class="num"><%= totalComments %></span>
+        <span class="label">Comments</span>
+    </div>
+</div>
+
+<div class="posts-section">
+    <h2>Posts by <%= author.fullname %></h2>
+    <div class="card-grid">
+        <% if (blogs.length === 0) { %>
+            <div class="empty-state">
+                <h3>No posts yet</h3>
+                <p>This author hasn't published anything yet.</p>
+            </div>
+        <% } %>
+
+        <% blogs.forEach((blog) => { %>
+        <a href="/blog/<%= blog._id %>" class="card">
+            <% if (blog.coverimage) { %>
+                <img src="<%= blog.coverimage %>" class="card-img-top" alt="<%= blog.title %>">
+            <% } else { %>
+                <div class="card-img-placeholder">No cover image</div>
+            <% } %>
+            <div class="card-body">
+                <% if (blog.status !== 'published') { %>
+                    <span class="status-badge status-<%= blog.status %>"><%= blog.status.replace('_',' ') %></span>
+                <% } %>
+                <h5 class="card-title"><%= blog.title %></h5>
+                <div class="card-date"><%= new Date(blog.createdAt).toLocaleDateString() %></div>
+                <p class="card-text"><%= blog.body.length > 120 ? blog.body.substring(0,120) + '...' : blog.body %></p>
+            </div>
+        </a>
+        <% }) %>
+    </div>
+</div>
+
+<%- include("./partials/footer") %>
+<%- include("./partials/scripts") %>
+
+</body>
+</html>

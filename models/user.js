@@ -1,4 +1,4 @@
-const {Schema,model}=require('mongoose');
+const {Schema,model,models}=require('mongoose');
 const {createHmac,randomBytes}=require('crypto');
 const{generateToken}=require('../services/authentication')
 const userSchema=new Schema({
@@ -20,6 +20,11 @@ const userSchema=new Schema({
          profileImage:{
             type:String,
             default:"/images/user.jpg"
+         },
+         bio:{
+            type:String,
+            default:"",
+            maxlength:250
          },
          role:{
             type:String,
@@ -51,5 +56,5 @@ if (hashedpassword!==providedpassword) throw new Error('Invalid email or passwor
     return token
 })
 
-const userModel=model('user',userSchema);
+const userModel = models.user || model('user',userSchema);
 module.exports=userModel;

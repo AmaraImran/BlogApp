@@ -1,32 +1,40 @@
-<nav class="navbar navbar-expand-lg" style="background-color: #F1E5D1; height: 70px;">
+<nav class="navbar navbar-expand-lg site-masthead">
   <div class="container-fluid">
-    <a class="navbar-brand fw-bold fs-4" href="#" style="color: #DA6C6C;">BLoGGing</a>
+    <a class="navbar-brand masthead-logo" href="/">THE DRAFT 🖤</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
-      <ul class="navbar-nav ms-auto">
+      <ul class="navbar-nav ms-auto align-items-lg-center masthead-links">
         <li class="nav-item mx-2">
-          <a class="nav-link position-relative py-3" aria-current="page" href="/">Home</a>
+          <a class="nav-link" aria-current="page" href="/">Home</a>
         </li>
         <% if (locals.user) { %>
           <li class="nav-item mx-2">
-            <a class="nav-link position-relative py-3" href="/blog/addnew">Add Blog</a>
+            <a class="nav-link" href="/blog/addnew">Write</a>
           </li>
+          <% if (user.role === 'admin') { %>
+            <li class="nav-item mx-2">
+              <a class="nav-link" href="/blog/admin/review">Review</a>
+            </li>
+          <% } %>
           <li class="nav-item dropdown mx-2">
-            <a class="nav-link dropdown-toggle position-relative py-3" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span class="fw-medium"><%= user.fullname %></span>
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <img src="<%= user.profileImage || '/images/user.jpg' %>" alt="" class="masthead-avatar">
+              <span><%= user.fullname %></span>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="/user/<%= user._id %>">My Profile</a></li>
+              <li><a class="dropdown-item" href="/user/edit-profile">Edit Profile</a></li>
               <li><a class="dropdown-item" href="/user/logout">Logout</a></li>
             </ul>
           </li>
         <% } else { %>
           <li class="nav-item mx-2">
-            <a class="nav-link position-relative py-3" href="/user/signup">Create Account</a>
+            <a class="nav-link" href="/user/signup">Create Account</a>
           </li>
           <li class="nav-item mx-2">
-            <a class="nav-link position-relative py-3" href="/user/signin">Sign In</a>
+            <a class="nav-link masthead-signin" href="/user/signin">Sign In</a>
           </li>
         <% } %>
       </ul>
@@ -35,56 +43,79 @@
 </nav>
 
 <style>
-  .navbar {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  }
-  
-  .nav-link {
-    color: #5a5a5a;
-    font-weight: 500;
-    transition: all 0.3s ease;
-  }
-  
-  .nav-link:hover {
-    color: #FF9898;
-  }
-  
-  .nav-link::after {
-    content: '';
-    position: absolute;
-    width: 0;
-    height: 2px;
-    bottom: 15px;
-    left: 0;
-    background-color: #A4CCD9;
-    transition: width 0.3s ease;
-  }
-  
-  .nav-link:hover::after {
-    width: 100%;
-  }
-  
-  .dropdown-menu {
-    border: none;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-  }
-  
-  .dropdown-item {
-    padding: 8px 16px;
-    transition: all 0.2s ease;
-  }
-  
-  .dropdown-item:hover {
-    background-color: #F1E5D1;
-    color: #A4CCD9;
-  }
-  
-  .navbar-toggler {
-    border: none;
-  }
-  
-  .navbar-toggler:focus {
-    box-shadow: none;
-  }
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+:root {
+  --paper: #FAFAF7;
+  --ink: #1C1B19;
+  --ink-soft: #6B6660;
+  --rule: #E4E0D8;
+  --accent: #7A2E2E;
+  --accent-soft: #EFE3E1;
+}
+
+.site-masthead {
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.35rem 0;
+}
+
+.masthead-logo {
+  font-family: 'Lora', serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--ink) !important;
+  letter-spacing: -0.01em;
+}
+
+.masthead-links .nav-link {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  color: var(--ink-soft) !important;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.masthead-links .nav-link:hover {
+  color: var(--accent) !important;
+}
+
+.masthead-signin {
+  color: var(--ink) !important;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  padding: 0.35rem 0.9rem !important;
+}
+
+.masthead-signin:hover {
+  background: var(--ink);
+  color: var(--paper) !important;
+}
+
+.masthead-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+}
+
+.dropdown-menu {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+.dropdown-item {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+}
+
+.dropdown-item:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.navbar-toggler { border: none; }
+.navbar-toggler:focus { box-shadow: none; }
 </style>

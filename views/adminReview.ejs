@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <%- include("./partials/head") %>
+ <title>Review Queue | BLoGGing</title>
+
+ <style>
+    :root {
+        --coral: #DA6C6C;
+        --secondary-color: #b94f4f;
+        --cream: #F1E5D1;
+        --sky: #A4CCD9;
+        --dark-color: #33302c;
+    }
+
+    body {
+        background-color: #FBF7F0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--dark-color);
+        margin: 0;
+    }
+
+    .review-page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .review-page h1 {
+        color: var(--secondary-color);
+        margin-bottom: 0.3rem;
+    }
+
+    .review-page .subtitle {
+        color: #777;
+        margin-bottom: 2rem;
+    }
+
+    .review-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .review-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 0.7rem;
+    }
+
+    .review-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin: 0;
+    }
+
+    .review-meta {
+        font-size: 0.85rem;
+        color: #888;
+        white-space: nowrap;
+    }
+
+    .review-author {
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+        font-weight: 600;
+        margin-bottom: 0.6rem;
+    }
+
+    .review-excerpt {
+        color: #555;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .review-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: flex-start;
+    }
+
+    .review-actions form {
+        display: inline-block;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 6px;
+        padding: 0.55rem 1.1rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-view {
+        background: var(--sky);
+        color: #204450;
+    }
+
+    .btn-approve {
+        background: #4bb543;
+        color: white;
+    }
+
+    .btn-reject {
+        background: var(--coral);
+        color: white;
+    }
+
+    .reject-box {
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+        flex: 1 1 260px;
+    }
+
+    .reject-box textarea {
+        flex: 1;
+        min-width: 160px;
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        resize: vertical;
+        min-height: 38px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 1rem;
+        color: #777;
+    }
+ </style>
+</head>
+
+<body>
+<%- include('./partials/nav') %>
+
+<div class="review-page">
+    <h1>Review Queue</h1>
+    <p class="subtitle"><%= blogs.length %> post<%= blogs.length === 1 ? '' : 's' %> awaiting review</p>
+
+    <% if (blogs.length === 0) { %>
+        <div class="empty-state">
+            <h3>All caught up 🎉</h3>
+            <p>No posts are currently pending review.</p>
+        </div>
+    <% } %>
+
+    <% blogs.forEach((blog) => { %>
+        <div class="review-card">
+            <div class="review-card-top">
+                <h3 class="review-title"><%= blog.title %></h3>
+                <span class="review-meta"><%= new Date(blog.createdAt).toLocaleDateString() %></span>
+            </div>
+            <div class="review-author">by <%= blog.createdBy.fullname %></div>
+            <p class="review-excerpt"><%= blog.body.length > 220 ? blog.body.substring(0,220) + '...' : blog.body %></p>
+
+            <div class="review-actions">
+                <a href="/blog/<%= blog._id %>" class="btn btn-view" target="_blank">View Full Post</a>
+
+                <form action="/blog/admin/review/<%= blog._id %>/approve" method="post">
+                    <button type="submit" class="btn btn-approve">Approve</button>
+                </form>
+
+                <form action="/blog/admin/review/<%= blog._id %>/reject" method="post" class="reject-box">
+                    <textarea name="feedback" placeholder="Reason for rejection (shown to author)..." required></textarea>
+                    <button type="submit" class="btn btn-reject">Reject</button>
+                </form>
+            </div>
+        </div>
+    <% }) %>
+</div>
+
+<%- include("./partials/footer") %>
+<%- include("./partials/scripts") %>
+
+</body>
+</html>
