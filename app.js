@@ -8,6 +8,8 @@ const blog = require('./models/blog');
 
 const app = express();
 
+app.set('trust proxy', 1);
+
 // MongoDB
 if (!process.env.MONGO_URL) {
   console.error('❌ MONGO_URL is missing. Add it to .env before using the app.');

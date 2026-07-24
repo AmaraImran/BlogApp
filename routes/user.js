@@ -29,6 +29,18 @@ const uploadProfile = multer({
   },
 });
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+function getTokenCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
+    path: '/',
+    maxAge: 24 * 60 * 60 * 1000,
+  };
+}
+
 function requireLogin(req, res, next) {
   if (!req.user) return res.status(401).send("You must be logged in");
   next();
@@ -46,9 +58,7 @@ router.post('/signin', async (req, res) => {
     const token = await User.loginWithEmailAndPassword(email, password);
     console.log("Generated token:", token);
 
-    res.cookie("token", token, {
-      httpOnly: true, // protects cookie from client-side JS
-    });
+    res.cookie("token", token, getTokenCookieOptions());
 
     return res.redirect('/');  // ✅ redirect after setting cookie
   } catch (error) {
@@ -76,7 +86,7 @@ router.post('/signup', async (req, res) => {
   }
 });
 router.get('/logout', (req, res) => {
-  res.clearCookie('token');
+  res.clearCookie('token', getTokenCookieOptions());
   res.redirect('/');
 });
 
