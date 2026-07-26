@@ -2,13 +2,12 @@ const { Router } = require("express");
 const router = Router();
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
 const blogModel = require("../models/blog");
 const commentModel = require("../models/comments");
+const { getUploadPath } = require("../services/uploadPaths");
 
 // ✅ Configure multer for image uploads
-const uploadDirectory = path.join(__dirname, "..", "public", "uploads");
-fs.mkdirSync(uploadDirectory, { recursive: true });
+const uploadDirectory = getUploadPath();
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {

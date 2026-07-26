@@ -3,8 +3,10 @@ const express = require('express');
 const path = require('path');
 const mongoose = require('mongoose');
 const cookieparser = require('cookie-parser');
+const expressStatic = require('express').static;
 const { checkforauthenticationToken } = require('./middlewares/authentication');
 const blog = require('./models/blog');
+const { uploadRoot } = require('./services/uploadPaths');
 
 const app = express();
 
@@ -24,7 +26,8 @@ if (!process.env.MONGO_URL) {
 
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieparser());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(expressStatic(path.join(__dirname, 'public')));
+app.use('/uploads', expressStatic(uploadRoot));
 app.use(checkforauthenticationToken("token"));
 
 // Routes
