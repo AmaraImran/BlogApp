@@ -12,16 +12,21 @@ const app = express();
 
 app.set('trust proxy', 1);
 
-// MongoDB
-if (!process.env.MONGO_URL) {
-  console.error('❌ MONGO_URL is missing. Add it to .env before using the app.');
-} else {
-  mongoose.connect(process.env.MONGO_URL, {
+async function startServer() {
+  if (!process.env.MONGO_URL) {
+    throw new Error('MONGO_URL is missing. Configure it in the deployment environment.');
+  }
+
+  await mongoose.connect(process.env.MONGO_URL, {
     serverSelectionTimeoutMS: 5000,
     socketTimeoutMS: 45000,
-  })
-    .then(() => console.log('✅ Database connected successfully'))
-    .catch(err => console.error('❌ MongoDB connection failed:', err.message));
+  });
+  console.log('✅ Database connected successfully');
+
+  const Port = process.env.PORT || 8000;
+  app.listen(Port, () => {
+    console.log(`🚀 Server running on port ${Port}`);
+  });
 }
 
 app.use(express.urlencoded({ extended: true }));
@@ -101,7 +106,7 @@ app.use((error, req, res, next) => {
   return next();
 });
 
-const Port = process.env.PORT || 8000;
-app.listen(Port, () => {
-  console.log(`🚀 Server running on port ${Port}`);
+startServer().catch(error => {
+  console.error('❌ Server startup failed:', error.message);
+  process.exitCode = 1;
 });
