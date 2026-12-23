@@ -1,26 +1,13 @@
 const {Router}=require('express');
 const router=Router();
 const multer=require('multer');
-const path=require('path');
 const User=require('../models/user')
 const blogModel=require('../models/blog')
 const commentModel=require('../models/comments')
-const { getUploadPath } = require('../services/uploadPaths');
+const { uploadImage } = require('../services/cloudinary');
 
-// ✅ Multer setup for profile image uploads
-const profileUploadDir = getUploadPath('profiles');
-
-const profileStorage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, profileUploadDir);
-  },
-  filename: function (req, file, cb) {
-    const safeOriginalName = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, "_");
-    cb(null, `${req.user._id}-${Date.now()}-${safeOriginalName}`);
-  },
-});
 const uploadProfile = multer({
-  storage: profileStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 3 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith("image/")) return cb(null, true);
@@ -103,7 +90,10 @@ router.post('/edit-profile', requireLogin, uploadProfile.single('profileImage'),
       updates.bio = req.body.bio.trim().slice(0, 250);
     }
     if (req.file) {
-      updates.profileImage = `/uploads/profiles/${req.file.filename}`;
+      updates.profileImage = await uploadImage(
+        req.file.buffer,
+        `blog_app/profile-images/${req.user._id}`
+      );
     }
 
     await User.findByIdAndUpdate(req.user._id, updates);

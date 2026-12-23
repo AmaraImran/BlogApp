@@ -1,26 +1,12 @@
 const { Router } = require("express");
 const router = Router();
 const multer = require("multer");
-const path = require("path");
 const blogModel = require("../models/blog");
 const commentModel = require("../models/comments");
-const { getUploadPath } = require("../services/uploadPaths");
+const { uploadImage } = require("../services/cloudinary");
 
-// ✅ Configure multer for image uploads
-const uploadDirectory = getUploadPath();
-
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, uploadDirectory);
-  },
-  filename: function (req, file, cb) {
-    const safeOriginalName = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, "_");
-    const filename = `${Date.now()}-${safeOriginalName}`;
-    cb(null, filename);
-  },
-});
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith("image/")) return cb(null, true);
@@ -149,10 +135,14 @@ router.post("/", upload.single("coverimage"), async (req, res) => {
     // admins publish instantly, everyone else goes through review
     const status = req.user.role === "admin" ? "published" : "pending_review";
 
+    const coverimage = req.file
+      ? await uploadImage(req.file.buffer, 'blog_app/blog-covers')
+      : null;
+
     const blog = await blogModel.create({
       title,
       body,
-      coverimage: req.file ? `/uploads/${req.file.filename}` : null,
+      coverimage,
       createdBy: req.user._id,
       status,
     });
@@ -203,7 +193,9 @@ router.post("/update/:id", upload.single("coverimage"), async (req, res) => {
     // Update fields
     blog.title = title || blog.title;
     blog.body = body || blog.body;
-    if (req.file) blog.coverimage = `/uploads/${req.file.filename}`;
+    if (req.file) {
+      blog.coverimage = await uploadImage(req.file.buffer, 'blog_app/blog-covers');
+    }
 
     // editing sends it back through review, unless an admin is editing
     if (req.user.role !== "admin") {
