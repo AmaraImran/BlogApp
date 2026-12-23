@@ -99,8 +99,15 @@ router.post('/edit-profile', requireLogin, uploadProfile.single('profileImage'),
     await User.findByIdAndUpdate(req.user._id, updates);
     return res.redirect(`/user/${req.user._id}`);
   } catch (error) {
-    console.error("Error updating profile:", error);
-    return res.status(500).send("Internal Server Error");
+    console.error("Error updating profile:", {
+      message: error.message,
+      code: error.code,
+      providerCode: error.providerCode,
+      providerMessage: error.providerMessage,
+    });
+    return res.status(error.statusCode || 500).send(
+      error.userMessage || "Unable to update the profile"
+    );
   }
 });
 

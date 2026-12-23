@@ -100,7 +100,9 @@ app.use((error, req, res, next) => {
 
   if (error) {
     console.error('Unhandled server error:', error);
-    return res.status(400).send(error.message || 'Request failed');
+    return res.status(error.statusCode || 500).send(
+      error.userMessage || error.message || 'Request failed'
+    );
   }
 
   return next();

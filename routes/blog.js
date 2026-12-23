@@ -150,8 +150,15 @@ router.post("/", upload.single("coverimage"), async (req, res) => {
     console.log("Blog created:", blog);
     return res.redirect(`/blog/${blog._id}`);
   } catch (err) {
-    console.error("Error creating blog:", err);
-    return res.status(500).send("Internal Server Error");
+    console.error("Error creating blog:", {
+      message: err.message,
+      code: err.code,
+      providerCode: err.providerCode,
+      providerMessage: err.providerMessage,
+    });
+    return res.status(err.statusCode || 500).send(
+      err.userMessage || "Unable to create the blog"
+    );
   }
 });
 
@@ -207,8 +214,15 @@ router.post("/update/:id", upload.single("coverimage"), async (req, res) => {
     console.log("Blog updated:", blog);
     return res.redirect(`/blog/${blog._id}`);
   } catch (err) {
-    console.error("Error updating blog:", err);
-    return res.status(500).send("Internal Server Error");
+    console.error("Error updating blog:", {
+      message: err.message,
+      code: err.code,
+      providerCode: err.providerCode,
+      providerMessage: err.providerMessage,
+    });
+    return res.status(err.statusCode || 500).send(
+      err.userMessage || "Unable to update the blog"
+    );
   }
 });
 
